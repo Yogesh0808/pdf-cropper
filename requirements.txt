@@ -1,6 +1,18 @@
-fastapi
-uvicorn
-python-multipart
-Pillow
-PyMuPDF
-jinja2
+# FastAPI and web server dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+jinja2==3.1.2
+
+# PDF processing dependencies
+PyMuPDF==1.23.9
+Pillow==10.1.0
+numpy==1.25.2
+
+# Optional: For better logging and monitoring
+python-json-logger==2.0.7
+
+# Development dependencies (optional)
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2

@@ -2,54 +2,607 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>PDF to TIFF Converter</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="/static/script.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixPlot — Enterprise PDF to TIFF Converter</title>
+    <!-- IBM Plex Font -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --interactive-01: #0f62fe;
+            --interactive-01-hover: #0353e9;
+            --interactive-02: #393939;
+            --interactive-02-hover: #4c4c4c;
+            --ui-01: #ffffff;
+            --ui-02: #f4f4f4;
+            --ui-03: #e0e0e0;
+            --ui-04: #8d8d8d;
+            --ui-background: #fafafa;
+            --text-01: #161616;
+            --text-02: #525252;
+            --text-03: #a8a8a8;
+            --support-01: #da1e28;
+            --support-02: #24a148;
+            --support-04: #0043ce;
+            --field-01: #f4f4f4;
+            --field-02: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #f8f9fa;
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: var(--ui-background);
+            color: var(--text-01);
+            line-height: 1.6;
+            min-height: 100vh;
         }
-        .upload-box {
-            border: 2px dashed #6c757d;
-            padding: 60px;
-            border-radius: 15px;
-            text-align: center;
-            background-color: white;
-            cursor: pointer;
+
+        /* COMPACT HEADER — REDUCED SIZE */
+        .header {
+            background: linear-gradient(135deg, var(--text-01) 0%, #1d1d1d 100%);
+            color: white;
+            z-index: 2;
+            padding: 1.5rem 2rem;
+            position: relative;
+            overflow: hidden;
         }
-        .upload-box:hover {
-            background-color: #f1f1f1;
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 120px;
+            height: 120px;
+            background: rgba(15, 98, 254, 0.3);
+            border-radius: 50%;
+            transform: translate(50%, -50%);
         }
-        #message {
-            margin-top: 20px;
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: right;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: 2rem;
+            letter-spacing: -1px;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(45deg, #ffffff, #a8a8a8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: solid;
+        }
+
+        .header p {
+            font-weight: 300;
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        /* MAIN CONTAINER - REDUCED TOP MARGIN */
+        .main-container {
+            max-width: 900px;
+            margin: 1.5rem auto;
+            padding: 0 2rem;
+        }
+
+        /* CONVERSION CARD */
+        .conversion-card {
+            background: var(--ui-01);
+            border-radius: 0;
+            box-shadow: 
+                0 2px 6px rgba(0,0,0,0.2),
+                0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border-top: 4px solid var(--interactive-01);
+        }
+
+        .card-header {
+            padding: 1.5rem 2rem 1rem;
+            background: var(--field-01);
+            border-bottom: 1px solid var(--ui-03);
+        }
+
+        .card-header h2 {
             font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-01);
+        }
+
+        .card-header p {
+            color: var(--text-02);
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* UPLOAD ZONE */
+        .upload-zone {
+            border: 2px dashed var(--ui-03);
+            background: var(--field-01);
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--interactive-01);
+            background: rgba(15, 98, 254, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-03);
+            transition: color 0.2s ease;
+        }
+
+        .upload-zone:hover .upload-icon {
+            color: var(--interactive-01);
+        }
+
+        .upload-zone h3 {
+            font-weight: 600;
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-01);
+        }
+
+        .upload-zone p {
+            color: var(--text-02);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .file-selected {
+            background: rgba(36, 161, 72, 0.04) !important;
+            border-color: var(--support-02) !important;
+        }
+
+        /* QUALITY SELECTOR */
+        .quality-selector {
+            margin-bottom: 2rem;
+        }
+
+        .quality-selector h4 {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-01);
+        }
+
+        .quality-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .quality-option {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .quality-radio {
+            display: none;
+        }
+
+        .quality-label {
+            display: block;
+            padding: 1rem;
+            border: 2px solid var(--ui-03);
+            background: var(--field-01);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .quality-label:hover {
+            border-color: var(--interactive-01);
+            background: rgba(15, 98, 254, 0.04);
+        }
+
+        .quality-radio:checked + .quality-label {
+            border-color: var(--interactive-01);
+            background: rgba(15, 98, 254, 0.08);
+            position: relative;
+        }
+
+        .quality-radio:checked + .quality-label::after {
+            content: '✓';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            color: var(--interactive-01);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .quality-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-01);
+        }
+
+        .quality-desc {
+            font-size: 0.875rem;
+            color: var(--text-02);
+            margin: 0;
+        }
+
+        .quality-recommended {
+            background: rgba(15, 98, 254, 0.04) !important;
+            border-color: var(--interactive-01) !important;
+        }
+
+        /* BUTTONS */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: 'IBM Plex Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--interactive-01);
+            color: var(--ui-01);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--interactive-01-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--interactive-02);
+            color: var(--ui-01);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--interactive-02-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* PROGRESS BAR */
+        .progress-section {
+            display: none;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: var(--field-01);
+            border-left: 4px solid var(--interactive-01);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            color: var(--text-01);
+        }
+
+        .progress-percentage {
+            font-weight: 600;
+            color: var(--interactive-01);
+        }
+
+        .progress-bar-container {
+            height: 8px;
+            background-color: var(--ui-03);
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--interactive-01), var(--support-04));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* MESSAGES */
+        .message {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            font-weight: 500;
+            border-radius: 0;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .message.success {
+            background-color: rgba(36, 161, 72, 0.1);
+            color: var(--support-02);
+            border: 1px solid rgba(36, 161, 72, 0.3);
+        }
+
+        .message.error {
+            background-color: rgba(218, 30, 40, 0.1);
+            color: var(--support-01);
+            border: 1px solid rgba(218, 30, 40, 0.3);
+        }
+
+        .message.show {
+            display: flex;
+        }
+
+        /* FEATURES SECTION */
+        .features-section {
+            margin-top: 3rem;
+            padding: 3rem 0;
+            background: var(--ui-01);
+            border-top: 1px solid var(--ui-03);
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .features-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 3rem;
+            color: var(--text-01);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--field-01);
+            border-top: 3px solid var(--interactive-01);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--interactive-01);
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-01);
+        }
+
+        .feature-desc {
+            color: var(--text-02);
+            line-height: 1.5;
+        }
+
+        /* HIDDEN INPUT */
+        #file-input {
+            display: none;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+                text-align: center;
+            }
+            
+            .header p {
+                font-size: 0.9rem;
+            }
+            
+            .header-content {
+                text-align: center;
+            }
+
+            .main-container {
+                margin: 1rem auto;
+                padding: 0 1rem;
+            }
+
+            .card-header {
+                padding: 1rem 1.5rem 0.75rem;
+            }
+
+            .card-body {
+                padding: 1.5rem;
+            }
+
+            .upload-zone {
+                padding: 1.5rem;
+            }
+
+            .upload-icon {
+                font-size: 2rem;
+            }
+
+            .quality-options {
+                flex-direction: column;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* TABLET SPECIFIC */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            .header {
+                padding: 1.25rem 2rem;
+            }
+            
+            .header h1 {
+                font-size: 1.75rem;
+            }
+            
+            .main-container {
+                margin: 1.25rem auto;
+            }
         }
     </style>
 </head>
 <body>
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="text-center mb-4">
-                <h2 class="mb-3">📄 PDF ➜ 🖼️ TIFF Converter</h2>
-                <p class="text-muted">Upload a single-page PDF and we'll convert it to a black & white TIFF.</p>
-            </div>
-            <div id="progress-container" class="my-3" style="display: none;">
-          <div class="progress">
-            <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated"
-                 role="progressbar" style="width: 0%">0%</div>
-          </div>
+    <!-- COMPACT HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <h1>PixPlot .</h1>
+            <p>Professional PDF to TIFF Conversion — Built for Precision</p>
         </div>
-            <form id="upload-form">
-                <div class="upload-box" id="dropzone">
-                    <strong>Drag & Drop</strong> or <strong>Click</strong> to select a PDF
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-container">
+        <div class="conversion-card">
+            <!-- CARD HEADER -->
+            <div class="card-header">
+                <h2>Document Converter</h2>
+                <p>Upload your PDF and choose conversion quality</p>
+            </div>
+
+            <!-- CARD BODY -->
+            <div class="card-body">
+                <!-- UPLOAD ZONE -->
+                <div class="upload-zone" id="dropzone">
+                    <div class="upload-icon">📄</div>
+                    <h3>Drop PDF here or click to browse</h3>
+                    <p>Maximum file size: 10MB</p>
                 </div>
-                <input type="file" id="file-input" accept=".pdf" hidden />
-                <button type="submit" class="btn btn-primary w-100 mt-4">Upload & Convert</button>
-            </form>
-           <div id="message" class="text-center mt-3 text-success"></div>
+
+                <input type="file" id="file-input" accept=".pdf" />
+
+                <!-- QUALITY SELECTOR -->
+                <div class="quality-selector">
+                    <h4>Conversion Quality</h4>
+                    <div class="quality-options">
+                        <div class="quality-option">
+                            <input type="radio" id="standard" name="quality" value="standard" class="quality-radio" checked>
+                            <label for="standard" class="quality-label quality-recommended">
+                                <div class="quality-title">Standard</div>
+                                <div class="quality-desc">300 DPI • Fast processing • Recommended</div>
+                            </label>
+                        </div>
+                        
+                        <div class="quality-option">
+                            <input type="radio" id="high" name="quality" value="high" class="quality-radio">
+                            <label for="high" class="quality-label">
+                                <div class="quality-title">High Quality</div>
+                                <div class="quality-desc">600 DPI • Enhanced processing • Slower</div>
+                            </label>
+                        </div>
+                        
+                        <div class="quality-option">
+                            <input type="radio" id="fast" name="quality" value="fast" class="quality-radio">
+                            <label for="fast" class="quality-label">
+                                <div class="quality-title">Fast</div>
+                                <div class="quality-desc">300 DPI • Quick processing • Basic quality</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONVERT BUTTON -->
+                <div class="button-group">
+                    <button type="button" id="convert-btn" class="btn btn-primary" disabled>
+                         Convert to TIFF
+                    </button>
+                </div>
+
+                <!-- PROGRESS SECTION -->
+                <div class="progress-section" id="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-title">Converting your document...</div>
+                        <div class="progress-percentage" id="progress-text">0%</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <!-- MESSAGE -->
+                <div id="message" class="message"></div>
+            </div>
         </div>
     </div>
-</div>
+
+    <!-- FEATURES SECTION -->
+    <section class="features-section">
+        <div class="features-container">
+            <h2 class="features-title">Enterprise Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">High Performance</h3>
+                    <p class="feature-desc">Optimized conversion engine with multiple quality options for different use cases.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3 class="feature-title">Secure Processing</h3>
+                    <p class="feature-desc">Files are processed securely and automatically deleted after conversion.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📏</div>
+                    <h3 class="feature-title">Precision Output</h3>
+                    <p class="feature-desc">Professional TIFF output with customizable DPI and compression settings.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JavaScript -->
+    <script src="static/script.js" defer>
+    </script>
 </body>
 </html>
