@@ -1,18 +1,32 @@
-# FastAPI and web server dependencies
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-python-multipart==0.0.6
-jinja2==3.1.2
+# Tiffly Desktop Application Requirements
+# Install with: pip install -r requirements.txt
 
-# PDF processing dependencies
-PyMuPDF==1.23.9
-Pillow==10.1.0
-numpy==1.25.2
+# Core web framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
 
-# Optional: For better logging and monitoring
-python-json-logger==2.0.7
+# Template engine
+jinja2>=3.1.0
 
-# Development dependencies (optional)
-pytest==7.4.3
-pytest-asyncio==0.21.1
-httpx==0.25.2
+# File upload handling  
+python-multipart>=0.0.6
+
+# Desktop GUI
+pywebview>=4.4.0
+
+# PDF processing
+PyMuPDF>=1.23.0
+
+# Image processing
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# HTTP client
+requests>=2.31.0
+
+# Build tools
+pyinstaller>=6.0.0
+
+# Optional: For better performance
+# uvloop>=0.17.0  # Unix only
+# orjson>=3.9.0   # Faster JSON

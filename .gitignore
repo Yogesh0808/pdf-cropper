@@ -1,2 +1,4 @@
 uploads/
 templates/
+build/
+dist/
